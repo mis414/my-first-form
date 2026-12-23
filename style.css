@@ -1,0 +1,317 @@
+/* ============================================
+   GENERAL
+   ============================================ */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f4f1;
+  color: #29333c;
+}
+
+button, input, select, textarea {
+  font-family: inherit;
+}
+
+
+/* ============================================
+   HEADER
+   ============================================ */
+
+.header {
+  background: #243b37;
+  color: white;
+  padding: 18px 7%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.logo {
+  font-size: 23px;
+  font-weight: bold;
+  letter-spacing: 2px;
+}
+
+.header small {
+  color: #d5e1d9;
+}
+
+
+/* ============================================
+   HERO SECTION
+   ============================================ */
+
+.hero {
+  min-height: 310px;
+  background:
+    linear-gradient(
+      90deg,
+      rgba(20,35,31,.85),
+      rgba(20,35,31,.2)
+    ),
+    url("images/hero.jpg") center/cover;
+
+  display: flex;
+  align-items: center;
+  padding: 50px 8%;
+  color: white;
+}
+
+.hero-content {
+  max-width: 550px;
+}
+
+.hero h1 {
+  font-size: 38px;
+  line-height: 1.2;
+  margin: 0 0 15px;
+}
+
+.hero p {
+  line-height: 1.7;
+  font-size: 16px;
+}
+
+
+/* ============================================
+   MAIN LAYOUT
+   ============================================ */
+
+.main {
+  max-width: 1100px;
+  margin: 40px auto;
+  padding: 0 18px;
+}
+
+.section-title {
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+.section-title h2 {
+  color: #243b37;
+  margin-bottom: 8px;
+}
+
+.section-title p {
+  color: #77817d;
+}
+
+
+/* ============================================
+   PRODUCT CARDS
+   ============================================ */
+
+.products {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 20px;
+  margin-bottom: 40px;
+}
+
+.product-card {
+  background: white;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: .2s;
+}
+
+.product-card:hover {
+  transform: translateY(-3px);
+}
+
+.product-card.selected {
+  border-color: #547e69;
+  box-shadow: 0 3px 12px rgba(0,0,0,.08);
+}
+
+.product-card img {
+  width: 100%;
+  height: 175px;
+  object-fit: cover;
+  display: block;
+}
+
+.product-info {
+  padding: 14px;
+  font-weight: bold;
+}
+
+.product-info small {
+  display: block;
+  margin-top: 6px;
+  font-weight: normal;
+  color: #818a85;
+}
+
+
+/* ============================================
+   FORM
+   ============================================ */
+
+.form-container {
+  max-width: 720px;
+  margin: 0 auto 60px;
+  background: white;
+  padding: 35px;
+  border-radius: 12px;
+  box-shadow: 0 5px 25px rgba(0,0,0,.06);
+}
+
+.form-container h2 {
+  color: #243b37;
+  margin-top: 0;
+}
+
+.form-description {
+  color: #78827e;
+  margin-bottom: 25px;
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+}
+
+.form-group {
+  margin-bottom: 19px;
+}
+
+.full-width {
+  grid-column: 1 / -1;
+}
+
+label {
+  display: block;
+  font-size: 14px;
+  font-weight: bold;
+  margin-bottom: 8px;
+}
+
+.required {
+  color: #bd4949;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 12px;
+  border: 1px solid #d6dcd8;
+  border-radius: 7px;
+  background: #fff;
+  font-size: 14px;
+}
+
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: #547e69;
+  box-shadow: 0 0 0 2px rgba(84,126,105,.1);
+}
+
+textarea {
+  min-height: 110px;
+  resize: vertical;
+}
+
+
+/* ============================================
+   BUTTON
+   ============================================ */
+
+.submit-btn {
+  width: 100%;
+  border: none;
+  background: #304f43;
+  color: white;
+  padding: 15px;
+  border-radius: 7px;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+.submit-btn:hover {
+  background: #203b31;
+}
+
+.submit-btn:disabled {
+  background: #87968d;
+  cursor: wait;
+}
+
+
+/* ============================================
+   STATUS
+   ============================================ */
+
+.status {
+  margin-top: 18px;
+  text-align: center;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.status.success {
+  color: #247547;
+}
+
+.status.warning {
+  color: #946b16;
+}
+
+.status.error {
+  color: #bd3434;
+}
+
+
+/* ============================================
+   FOOTER
+   ============================================ */
+
+.footer {
+  background: #243b37;
+  color: #dce5df;
+  text-align: center;
+  padding: 22px;
+  font-size: 13px;
+}
+
+
+/* ============================================
+   MOBILE RESPONSIVE
+   ============================================ */
+
+@media(max-width:700px) {
+
+  .products {
+    grid-template-columns: 1fr;
+  }
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .full-width {
+    grid-column: auto;
+  }
+
+  .hero h1 {
+    font-size: 29px;
+  }
+
+  .form-container {
+    padding: 22px;
+  }
+
+  .header {
+    padding: 17px 20px;
+  }
+
+}
