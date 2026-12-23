@@ -2,7 +2,7 @@
  CONFIGURATION
 ********************************************************/
 
-const API_URL = "https://script.google.com/macros/s/AKfycbzEE4wZhIcox0u_Tu0U-XH-tQO5ndOtQyZEuZIaSVUfYkG1cATeNCrzKOWU8JyPfHW1gQ/exec";
+const API_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_EXEC_URL";
 
 
 /********************************************************
@@ -20,6 +20,26 @@ const formStatus = document.getElementById("formStatus");
 
 let employeeVerified = false;
 let lookupRequestNumber = 0;
+
+
+/********************************************************
+ PRODUCT CARD SELECTION
+********************************************************/
+
+function selectProduct(card) {
+
+  // Remove previous selection highlight
+  document.querySelectorAll(".product-image")
+    .forEach(item => item.classList.remove("selected"));
+
+  // Highlight clicked card
+  card.classList.add("selected");
+
+  // Auto-fill Product Type dropdown
+  document.getElementById("product").value =
+    card.dataset.product;
+
+}
 
 
 /********************************************************
@@ -61,7 +81,7 @@ function clearEmployeeDetails() {
 
 
 /********************************************************
- EMPLOYEE LOOKUP
+ EMPLOYEE LOOKUP (debounced)
 ********************************************************/
 
 let lookupTimer = null;
@@ -86,9 +106,7 @@ employeeCode.addEventListener("input", function() {
 
 
 /********************************************************
- FETCH EMPLOYEE FROM APPS SCRIPT
- Uses JSONP because GitHub Pages and Apps Script
- are on different origins.
+ FETCH EMPLOYEE FROM APPS SCRIPT (JSONP)
 ********************************************************/
 
 function lookupEmployee(code) {
@@ -143,7 +161,7 @@ function lookupEmployee(code) {
     clearTimeout(timeout);
     cleanup();
 
-    // Ignore an old response if the user has changed the code
+    // Ignore stale response if user changed the code
     if (requestNumber !== lookupRequestNumber) return;
 
     if (response.success) {
@@ -273,14 +291,18 @@ form.addEventListener("submit", async function(event) {
 
 
     // no-cors does not expose the Apps Script response.
-    // Therefore, this only confirms that the browser sent
-    // the request, not that the server saved it.
+    // This only confirms the browser sent the request.
 
     formStatus.textContent =
       "Request sent. Please verify the enquiry in the database.";
 
     form.reset();
 
+    // Clear product card selection
+    document.querySelectorAll(".product-image")
+      .forEach(item => item.classList.remove("selected"));
+
+    // Hide employee section and clear details
     employeeBox.style.display = "none";
     clearEmployeeDetails();
 
