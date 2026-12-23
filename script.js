@@ -2,7 +2,7 @@
  CONFIGURATION
 ********************************************************/
 
-const API_URL = "PASTE_YOUR_APPS_SCRIPT_WEB_APP_EXEC_URL";
+const API_URL = "https://script.google.com/macros/s/AKfycbzEE4wZhIcox0u_Tu0U-XH-tQO5ndOtQyZEuZIaSVUfYkG1cATeNCrzKOWU8JyPfHW1gQ/exec";
 
 
 /********************************************************
