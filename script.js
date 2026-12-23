@@ -1,145 +1,299 @@
 /********************************************************
- FRONTEND JAVASCRIPT
-*********************************************************/
+ CONFIGURATION
+********************************************************/
+
+const API_URL = "https://script.google.com/macros/s/AKfycbzEE4wZhIcox0u_Tu0U-XH-tQO5ndOtQyZEuZIaSVUfYkG1cATeNCrzKOWU8JyPfHW1gQ/exec";
 
 
-// 1. BACKEND API URL
+/********************************************************
+ ELEMENT REFERENCES
+********************************************************/
 
-const API_URL =
-  "https://script.google.com/macros/s/AKfycbzEE4wZhIcox0u_Tu0U-XH-tQO5ndOtQyZEuZIaSVUfYkG1cATeNCrzKOWU8JyPfHW1gQ/exec";
+const leadSource = document.getElementById("leadSource");
+const employeeBox = document.getElementById("employeeBox");
+const employeeCode = document.getElementById("employeeCode");
+const employeeName = document.getElementById("employeeName");
+const employeeStatus = document.getElementById("employeeStatus");
+const form = document.getElementById("enquiryForm");
+const submitBtn = document.getElementById("submitBtn");
+const formStatus = document.getElementById("formStatus");
+
+let employeeVerified = false;
+let lookupRequestNumber = 0;
 
 
-// 2. SELECT PRODUCT CARD
+/********************************************************
+ SHOW / HIDE EMPLOYEE SECTION
+********************************************************/
 
-function selectProduct(card) {
+leadSource.addEventListener("change", function() {
 
-  // Remove previous selection
-  document.querySelectorAll(".product-card")
-    .forEach(item => {
-      item.classList.remove("selected");
-    });
+  const isEmployeeReference =
+    leadSource.value === "Employee Reference";
 
-  // Select clicked card
-  card.classList.add("selected");
+  employeeBox.style.display =
+    isEmployeeReference ? "block" : "none";
 
-  // Put selected product into form
-  document.getElementById("product").value =
-    card.dataset.product;
+  employeeCode.required = isEmployeeReference;
+
+  if (!isEmployeeReference) {
+    clearEmployeeDetails();
+  }
+
+});
+
+
+/********************************************************
+ CLEAR EMPLOYEE DETAILS
+********************************************************/
+
+function clearEmployeeDetails() {
+
+  lookupRequestNumber++;
+
+  employeeCode.value = "";
+  employeeName.value = "";
+  employeeStatus.textContent = "";
+
+  employeeVerified = false;
 
 }
 
 
-// 3. HANDLE FORM SUBMISSION
+/********************************************************
+ EMPLOYEE LOOKUP
+********************************************************/
 
-document.getElementById("enquiryForm")
-  .addEventListener("submit", async function(event) {
+let lookupTimer = null;
 
-    event.preventDefault();
+employeeCode.addEventListener("input", function() {
 
-    const button = document.getElementById("submitBtn");
+  clearTimeout(lookupTimer);
 
-    const status = document.getElementById("status");
+  employeeName.value = "";
+  employeeStatus.textContent = "";
+  employeeVerified = false;
 
+  const code = employeeCode.value.trim();
 
-    // 4. COLLECT FORM DATA
+  if (!code) return;
 
-    const formData = {
+  lookupTimer = setTimeout(function() {
+    lookupEmployee(code);
+  }, 500);
 
-      name: document.getElementById("name").value.trim(),
-
-      phone: document.getElementById("phone").value.trim(),
-
-      email: document.getElementById("email").value.trim(),
-
-      city: document.getElementById("city").value.trim(),
-
-      product: document.getElementById("product").value,
-
-      requirement:
-        document.getElementById("requirement").value.trim(),
-
-      source: "GitHub Website"
-
-    };
+});
 
 
-    // 5. CHECK API URL
+/********************************************************
+ FETCH EMPLOYEE FROM APPS SCRIPT
+ Uses JSONP because GitHub Pages and Apps Script
+ are on different origins.
+********************************************************/
 
-    if (API_URL.includes("PASTE_YOUR")) {
+function lookupEmployee(code) {
 
-      status.className = "status error";
+  const requestNumber = ++lookupRequestNumber;
 
-      status.textContent =
-        "Please configure the Apps Script API URL.";
+  employeeStatus.textContent = "Checking employee code...";
 
-      return;
+  const callbackName =
+    "employeeCallback_" +
+    Date.now() + "_" +
+    Math.floor(Math.random() * 100000);
 
+  const script = document.createElement("script");
+
+  let completed = false;
+
+  function cleanup() {
+
+    if (script.parentNode) {
+      script.parentNode.removeChild(script);
     }
-
-
-    // 6. DISABLE BUTTON
-
-    button.disabled = true;
-
-    button.textContent = "Submitting...";
-
-    status.className = "status";
-
-    status.textContent = "";
-
 
     try {
+      delete window[callbackName];
+    } catch (e) {
+      window[callbackName] = undefined;
+    }
 
-      // 7. SEND DATA TO BACKEND
+  }
 
-      await fetch(API_URL, {
+  const timeout = setTimeout(function() {
 
-        method: "POST",
+    if (completed) return;
 
-        mode: "no-cors",
+    completed = true;
+    cleanup();
 
-        headers: {
+    if (requestNumber === lookupRequestNumber) {
+      employeeStatus.textContent =
+        "Unable to verify employee. Please try again.";
+    }
 
-          "Content-Type": "text/plain;charset=utf-8"
-
-        },
-
-        body: JSON.stringify(formData)
-
-      });
-
-
-      // 8. EXPLAIN RESPONSE LIMITATION
-
-      status.className = "status warning";
-
-      status.textContent =
-        "Your request was sent. Please verify the record in the database before treating it as submitted.";
-
-      // Reset the form only after the request was sent
-      document.getElementById("enquiryForm").reset();
-
-      document.querySelectorAll(".product-card")
-        .forEach(item => {
-          item.classList.remove("selected");
-        });
+  }, 10000);
 
 
-    } catch (error) {
+  window[callbackName] = function(response) {
 
-      status.className = "status error";
+    if (completed) return;
 
-      status.textContent =
-        "Unable to send the request. Please check your connection and try again.";
+    completed = true;
+    clearTimeout(timeout);
+    cleanup();
 
-      console.error(error);
+    // Ignore an old response if the user has changed the code
+    if (requestNumber !== lookupRequestNumber) return;
 
-    } finally {
+    if (response.success) {
 
-      button.disabled = false;
+      employeeCode.value = response.employeeCode;
+      employeeName.value = response.employeeName;
 
-      button.textContent = "Submit Enquiry";
+      employeeStatus.textContent =
+        "Employee verified successfully.";
+
+      employeeVerified = true;
+
+    } else {
+
+      employeeName.value = "";
+
+      employeeStatus.textContent =
+        response.message || "Employee not found.";
+
+      employeeVerified = false;
 
     }
 
-  });
+  };
+
+
+  const url =
+    API_URL +
+    "?action=lookupEmployee" +
+    "&code=" + encodeURIComponent(code) +
+    "&callback=" + encodeURIComponent(callbackName);
+
+  script.src = url;
+
+  script.onerror = function() {
+
+    if (completed) return;
+
+    completed = true;
+    clearTimeout(timeout);
+    cleanup();
+
+    if (requestNumber === lookupRequestNumber) {
+      employeeStatus.textContent =
+        "Employee lookup failed. Please try again.";
+    }
+
+  };
+
+  document.body.appendChild(script);
+
+}
+
+
+/********************************************************
+ FORM SUBMISSION
+********************************************************/
+
+form.addEventListener("submit", async function(event) {
+
+  event.preventDefault();
+
+  const selectedSource = leadSource.value;
+
+  // Validate employee reference
+  if (selectedSource === "Employee Reference") {
+
+    if (!employeeCode.value.trim()) {
+      alert("Please enter employee code.");
+      employeeCode.focus();
+      return;
+    }
+
+    if (!employeeVerified || !employeeName.value.trim()) {
+      alert("Please enter a valid employee code and wait for verification.");
+      employeeCode.focus();
+      return;
+    }
+
+  }
+
+  const formData = {
+
+    name: document.getElementById("name").value.trim(),
+
+    phone: document.getElementById("phone").value.trim(),
+
+    email: document.getElementById("email").value.trim(),
+
+    city: document.getElementById("city").value.trim(),
+
+    product: document.getElementById("product").value,
+
+    requirement: document.getElementById("requirement").value.trim(),
+
+    leadSource: selectedSource,
+
+    employeeCode:
+      selectedSource === "Employee Reference"
+        ? employeeCode.value.trim()
+        : ""
+
+  };
+
+
+  submitBtn.disabled = true;
+  submitBtn.textContent = "Submitting...";
+
+  formStatus.textContent = "Sending enquiry...";
+
+
+  try {
+
+    await fetch(API_URL, {
+
+      method: "POST",
+
+      mode: "no-cors",
+
+      headers: {
+        "Content-Type": "text/plain;charset=utf-8"
+      },
+
+      body: JSON.stringify(formData)
+
+    });
+
+
+    // no-cors does not expose the Apps Script response.
+    // Therefore, this only confirms that the browser sent
+    // the request, not that the server saved it.
+
+    formStatus.textContent =
+      "Request sent. Please verify the enquiry in the database.";
+
+    form.reset();
+
+    employeeBox.style.display = "none";
+    clearEmployeeDetails();
+
+  } catch (error) {
+
+    formStatus.textContent =
+      "Unable to send the request. Please try again.";
+
+  } finally {
+
+    submitBtn.disabled = false;
+    submitBtn.textContent = "Submit Enquiry";
+
+  }
+
+});
